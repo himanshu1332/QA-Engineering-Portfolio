@@ -1,0 +1,26 @@
+services:
+  qa-mock-app:
+    build:
+      context: ./mock-app
+    container_name: qa-portfolio-mock-app
+    ports:
+      - "4100:4100"
+    environment:
+      - PORT=4100
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4100/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  postgres-qa:
+    image: postgres:16-alpine
+    container_name: qa-portfolio-postgres
+    environment:
+      POSTGRES_USER: qa_user
+      POSTGRES_PASSWORD: qa_local_dev_password
+      POSTGRES_DB: qa_order_crm
+    ports:
+      - "5432:5432"
+    volumes:
+      - ../../04-Database-Testing/Schema-And-Seed:/docker-entrypoint-initdb.d:ro

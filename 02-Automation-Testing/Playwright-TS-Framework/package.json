@@ -1,0 +1,16 @@
+{
+  "name": "playwright-ts-framework",
+  "version": "1.0.0",
+  "description": "Production-style Playwright TypeScript POM framework for E-Commerce checkout and payment workflows",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

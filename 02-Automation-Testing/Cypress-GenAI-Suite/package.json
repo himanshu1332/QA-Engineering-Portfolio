@@ -1,0 +1,16 @@
+{
+  "name": "cypress-genai-suite",
+  "version": "1.0.0",
+  "description": "Cypress + Cucumber BDD suite for Enterprise GenAI, RAG grounding, and guardrail regression checks",
+  "scripts": {
+    "cy:run": "cypress run",
+    "cy:open": "cypress open"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^21.0.3",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.4",
+    "cypress": "^13.17.0",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2"
+  }
+}

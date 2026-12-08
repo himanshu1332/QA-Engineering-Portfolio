@@ -1,0 +1,13 @@
+{
+  "validPayments": [
+    { "label": "Credit Card", "method": "CARD", "ref": "4242", "coupon": "SAVE10" },
+    { "label": "UPI", "method": "UPI", "ref": "himanshu@upi", "coupon": "FLAT200" },
+    { "label": "Wallet", "method": "WALLET", "ref": "WALLET99", "coupon": "" },
+    { "label": "Cash on Delivery", "method": "COD", "ref": "", "coupon": "" }
+  ],
+  "negativePayments": [
+    { "label": "Invalid Card Suffix", "method": "CARD", "ref": "ab12", "expectedError": "Enter valid 4-digit card suffix" },
+    { "label": "Malformed UPI ID", "method": "UPI", "ref": "invalidupi", "expectedError": "Enter valid UPI ID (e.g. user@upi)" },
+    { "label": "Short Wallet ID", "method": "WALLET", "ref": "12", "expectedError": "Enter valid Wallet ID" }
+  ]
+}

@@ -1,0 +1,75 @@
+pipeline {
+  agent any
+
+  options {
+    timestamps()
+    timeout(time: 30, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '15'))
+  }
+
+  environment {
+    BASE_URL = 'http://127.0.0.1:4100'
+    HEADLESS = 'true'
+    BROWSER  = 'chrome'
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Start Simulated Target & API Smoke') {
+      steps {
+        sh '''
+          node 06-CICD/Docker/mock-app/server.js &
+          echo $! > mock_server.pid
+          sleep 2
+          node 06-CICD/Docker/mock-app/smoke-check.mjs
+        '''
+      }
+    }
+
+    stage('Parallel QA Automation') {
+      parallel {
+        stage('Database Integrity') {
+          steps {
+            sh 'python3 04-Database-Testing/Test-Scripts/validate_db.py'
+          }
+        }
+
+        stage('Rest Assured API Suite') {
+          steps {
+            dir('03-API-Testing/RestAssured-Java-Framework') {
+              sh 'mvn test -B'
+            }
+          }
+        }
+
+        stage('Playwright TypeScript Suite') {
+          steps {
+            dir('02-Automation-Testing/Playwright-TS-Framework') {
+              sh '''
+                npm ci
+                npx playwright install chromium
+                npx playwright test --project=chromium
+              '''
+            }
+          }
+        }
+      }
+    }
+  }
+
+  post {
+    always {
+      sh 'if [ -f mock_server.pid ]; then kill $(cat mock_server.pid) || true; fi'
+      junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
+      archiveArtifacts artifacts: '02-Automation-Testing/Playwright-TS-Framework/playwright-report/**', allowEmptyArchive: true
+    }
+    failure {
+      echo "Build failed for ${env.JOB_NAME} #${env.BUILD_NUMBER}. Trigger email/Slack notification here."
+    }
+  }
+}

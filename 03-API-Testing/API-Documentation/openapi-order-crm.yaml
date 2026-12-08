@@ -1,0 +1,69 @@
+openapi: 3.0.3
+info:
+  title: Order Management & CRM Fulfilment API (Simulated)
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:4100
+paths:
+  /api/auth/login:
+    post:
+      summary: Obtain demo Bearer token
+      responses:
+        '200':
+          description: Authenticated
+        '401':
+          description: Invalid credentials
+  /api/orders:
+    get:
+      summary: List orders
+      responses:
+        '200':
+          description: Order list
+    post:
+      summary: Create order and provision CRM ticket
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Validation error
+  /api/orders/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get order by ID
+      responses:
+        '200':
+          description: Order object
+        '404':
+          description: Not found
+    put:
+      summary: Replace order status and payment method
+      responses:
+        '200':
+          description: Updated
+    patch:
+      summary: Partial status update synced to CRM
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete/cancel order and CRM ticket
+      responses:
+        '200':
+          description: Deleted
+  /api/crm/fulfilment/{orderId}:
+    parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Fetch Siebel-style CRM fulfilment ticket
+      responses:
+        '200':
+          description: CRM ticket details

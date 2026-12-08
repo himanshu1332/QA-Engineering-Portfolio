@@ -1,0 +1,73 @@
+trigger:
+  branches:
+    include:
+      - main
+
+schedules:
+  - cron: "0 2 * * *"
+    displayName: Nightly Regression Run
+    branches:
+      include:
+        - main
+    always: true
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  BASE_URL: 'http://127.0.0.1:4100'
+  HEADLESS: 'true'
+
+stages:
+  - stage: StaticAndDatabaseChecks
+    displayName: 'SQL Integrity & Java Build Check'
+    jobs:
+      - job: DbValidation
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.12'
+          - script: python 04-Database-Testing/Test-Scripts/validate_db.py
+            displayName: 'Run SQL Data Integrity Suite'
+
+      - job: MavenCompile
+        steps:
+          - task: JavaToolInstaller@0
+            inputs:
+              versionSpec: '17'
+              jdkArchitectureOption: 'x64'
+              jdkSourceOption: 'PreInstalled'
+          - script: mvn test-compile -B
+            workingDirectory: '02-Automation-Testing/Selenium-Java-Framework'
+            displayName: 'Compile Selenium Hybrid Framework'
+          - script: mvn test-compile -B
+            workingDirectory: '03-API-Testing/RestAssured-Java-Framework'
+            displayName: 'Compile Rest Assured API Framework'
+
+  - stage: AutomatedE2EAndAPI
+    displayName: 'Run API & Playwright Suites'
+    dependsOn: StaticAndDatabaseChecks
+    jobs:
+      - job: RunSuites
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '22.x'
+          - script: |
+              node 06-CICD/Docker/mock-app/server.js &
+              SERVER_PID=$!
+              sleep 2
+              node 06-CICD/Docker/mock-app/smoke-check.mjs
+              cd 02-Automation-Testing/Playwright-TS-Framework
+              npm ci
+              npx playwright install chromium
+              npx playwright test --project=chromium
+              EXIT_CODE=$?
+              kill $SERVER_PID || true
+              exit $EXIT_CODE
+            displayName: 'Execute Playwright E2E against Mock Server'
+          - task: PublishBuildArtifacts@1
+            condition: always()
+            inputs:
+              PathtoPublish: '02-Automation-Testing/Playwright-TS-Framework/playwright-report'
+              ArtifactName: 'playwright-report'

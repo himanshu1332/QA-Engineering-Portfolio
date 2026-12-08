@@ -1,0 +1,45 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Node.js / TypeScript / Playwright / Cypress
+node_modules/
+dist/
+build/
+npm-debug.log*
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+
+# Java / Maven / Gradle
+target/
+*.class
+*.jar
+*.war
+*.ear
+.gradle/
+hs_err_pid*
+
+# Reports & Logs
+logs/
+*.log
+allure-results/
+allure-report/
+extent-reports/
+test-output/
+screenshots/
+*.sqlite
+*.db
+
+# IDEs & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

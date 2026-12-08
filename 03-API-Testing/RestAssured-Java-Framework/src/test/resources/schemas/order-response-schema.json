@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["id", "customerEmail", "items", "subtotal", "discount", "tax", "totalAmount", "paymentMethod", "status", "crmTicketId", "createdAt"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^ORD-\\d+$" },
+    "customerEmail": { "type": "string" },
+    "items": { "type": "array", "minItems": 1 },
+    "subtotal": { "type": "number" },
+    "discount": { "type": "number" },
+    "tax": { "type": "number" },
+    "totalAmount": { "type": "number" },
+    "paymentMethod": { "type": "string" },
+    "status": { "type": "string" },
+    "crmTicketId": { "type": "string", "pattern": "^CRM-\\d+$" },
+    "createdAt": { "type": "string" }
+  }
+}

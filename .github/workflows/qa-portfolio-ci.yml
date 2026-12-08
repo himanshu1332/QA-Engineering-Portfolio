@@ -1,0 +1,109 @@
+name: QA Portfolio CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    # Nightly validation at 02:30 UTC
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  database-integrity-tests:
+    name: SQL & Backend Data Integrity (Python SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run SQL Schema & Data Integrity Suite
+        run: python 04-Database-Testing/Test-Scripts/validate_db.py
+
+  mock-app-and-api-smoke:
+    name: Mock Server & API Smoke Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Start Simulated Mock Server & Run API Smoke Check
+        run: |
+          node 06-CICD/Docker/mock-app/server.js &
+          SERVER_PID=$!
+          sleep 2
+          node 06-CICD/Docker/mock-app/smoke-check.mjs
+          kill $SERVER_PID
+
+  java-compile-check:
+    name: Maven Build Check (Selenium & Rest Assured)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project-dir:
+          - 02-Automation-Testing/Selenium-Java-Framework
+          - 03-API-Testing/RestAssured-Java-Framework
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Compile Test Suites
+        working-directory: ${{ matrix.project-dir }}
+        run: mvn test-compile -B
+
+  playwright-e2e:
+    name: Playwright TypeScript E2E (Simulated E-Commerce)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright dependencies
+        working-directory: 02-Automation-Testing/Playwright-TS-Framework
+        run: |
+          npm ci || npm install
+          npx playwright install --with-deps chromium
+
+      - name: Run Playwright Smoke & Checkout Tests against Local Mock App
+        working-directory: 02-Automation-Testing/Playwright-TS-Framework
+        env:
+          BASE_URL: http://127.0.0.1:4100
+        run: |
+          node ../../06-CICD/Docker/mock-app/server.js &
+          SERVER_PID=$!
+          sleep 2
+          npx playwright test --project=chromium
+          TEST_EXIT=$?
+          kill $SERVER_PID || true
+          exit $TEST_EXIT
+
+      - name: Upload Playwright Report on Completion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-html-report
+          path: 02-Automation-Testing/Playwright-TS-Framework/playwright-report/
+          retention-days: 14

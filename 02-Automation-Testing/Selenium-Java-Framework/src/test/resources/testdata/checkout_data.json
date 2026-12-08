@@ -1,0 +1,6 @@
+[
+  { "method": "CARD", "ref": "4242", "coupon": "SAVE10", "expectedTotal": "2124" },
+  { "method": "UPI", "ref": "himanshu@upi", "coupon": "FLAT200", "expectedTotal": "2124" },
+  { "method": "WALLET", "ref": "WALLET99", "coupon": "", "expectedTotal": "2360" },
+  { "method": "COD", "ref": "", "coupon": "", "expectedTotal": "2360" }
+]

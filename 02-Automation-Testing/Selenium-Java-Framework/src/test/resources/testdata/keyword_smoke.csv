@@ -1,0 +1,8 @@
+keyword,locator,value
+OPEN,,/
+TYPE,[data-testid='login-email'],demo.buyer@example.com
+TYPE,[data-testid='login-password'],DemoPass@123
+CLICK,[data-testid='login-submit'],
+ASSERT_TEXT,[data-testid='login-status'],Signed in as demo.buyer@example.com
+CLICK,[data-testid='add-headphones'],
+ASSERT_TEXT,[data-testid='total'],2360
