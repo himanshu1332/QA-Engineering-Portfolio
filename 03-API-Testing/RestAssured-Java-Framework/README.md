@@ -4,7 +4,7 @@ Automated REST API suite validating **Order Management & CRM Fulfilment** contra
 
 ## Run Locally
 1. Start the local simulated API: `node ../../06-CICD/Docker/mock-app/server.js`
-2. Run Maven tests:
+2. Run Maven tests (uses included Maven Wrapper if `mvn` is not on PATH):
 ```bash
-mvn test
+.\mvnw.cmd test   # or: ./mvnw test / mvn test
 ```

@@ -85,13 +85,13 @@ node 07-Real-World-Projects/04-Banking-FinTech-Transaction-System/banking-api-ch
 cd 02-Automation-Testing/Playwright-TS-Framework
 npm install && npx playwright install chromium && npx playwright test --project=chromium
 
-# Selenium (Java) Hybrid + Cucumber BDD
+# Selenium (Java) Hybrid + Cucumber BDD (uses Maven Wrapper if mvn is not on PATH)
 cd 02-Automation-Testing/Selenium-Java-Framework
-mvn test
+.\mvnw.cmd test   # or: ./mvnw test / mvn test
 
 # Rest Assured (Java) API Suite
 cd 03-API-Testing/RestAssured-Java-Framework
-mvn test
+.\mvnw.cmd test   # or: ./mvnw test / mvn test
 ```
 
 ---
@@ -101,4 +101,3 @@ mvn test
 - **GitHub Publishing Steps:** See [`GITHUB_PUBLISHING_GUIDE.md`](./GITHUB_PUBLISHING_GUIDE.md) for staged commit commands and repository setup.
 - **Author:** Himanshu Chaudhary — SDET | QA Automation Engineer
 - **LinkedIn:** `https://www.linkedin.com/in/himanshuchaudhary13`
-- **Email:** `<your-public-contact-email@example.com>` *(replace placeholder before publishing if desired; private phone/credentials intentionally omitted)*

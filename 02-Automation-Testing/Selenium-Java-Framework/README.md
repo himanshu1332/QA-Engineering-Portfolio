@@ -4,14 +4,14 @@ Production-style Java 17 + Maven automation framework combining **Page Object Mo
 
 ## Prerequisites
 - Java 17+ (`java -version`)
-- Apache Maven 3.8+ (`mvn -version`)
+- Apache Maven 3.8+ (`mvn -version`) or use the included Maven Wrapper (`.\mvnw.cmd` / `./mvnw`)
 - Local Simulated App running (`node ../../06-CICD/Docker/mock-app/server.js`)
 
 ## Execution Commands
 ```bash
 # Run full TestNG + Cucumber suite (headless Chrome by default)
-mvn test
+.\mvnw.cmd test   # or: ./mvnw test / mvn test
 
 # Override browser & URL via CLI
-mvn test -Dbrowser=edge -Dheadless=true -Dbase.url=http://127.0.0.1:4100
+.\mvnw.cmd test -Dbrowser=edge -Dheadless=true -Dbase.url=http://127.0.0.1:4100
 ```

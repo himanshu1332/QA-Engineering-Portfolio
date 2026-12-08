@@ -9,6 +9,7 @@ node_modules/
 dist/
 build/
 npm-debug.log*
+*.tsbuildinfo
 playwright-report/
 test-results/
 blob-report/
@@ -25,6 +26,7 @@ target/
 *.ear
 .gradle/
 hs_err_pid*
+.mvn/wrapper/maven-wrapper.jar
 
 # Reports & Logs
 logs/
@@ -34,6 +36,8 @@ allure-report/
 extent-reports/
 test-output/
 screenshots/
+cucumber-report.html
+newman/
 *.sqlite
 *.db
 
